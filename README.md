@@ -1,8 +1,6 @@
-# Nova AgentOps
+# Overview
 
-Nova AgentOps is Project 2 in a six-project AI engineering portfolio. It investigates a fictional vibration incident at Nova Manufacturing. The initial scaffold uses a deterministic LangGraph workflow and can run locally without paid services, commercial data or a model download.
-
-A supervisor routes the research agent to document retrieval. The run pauses in SQLite until a reviewer approves or rejects the diagnosis. On approval, the diagnostic agent reads synthetic telemetry and reports whether it crosses a fictional threshold. The dashboard shows evidence, approval controls, timeline events and measured usage counters.
+A local prototype for investigating simulated industrial incidents. The workflow gathers evidence, pauses for human approval, and displays its findings and audit trail in a dashboard.
 
 ## Run locally
 

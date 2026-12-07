@@ -1,6 +1,6 @@
 # Third-party notices
 
-The Nova AgentOps source is available under the MIT license. Dependencies remain under their respective upstream licenses. The dependency locks enumerate the resolved Python and frontend packages. An Ollama runtime and model weights are not distributed with this scaffold. Model weights will require review under their own license before any future distribution.
+Dependencies remain under their respective upstream licenses. The dependency locks enumerate the resolved Python and frontend packages. An Ollama runtime and model weights are not distributed with this scaffold. Model weights will require review under their own license before any future distribution.
 
 | Direct component | Upstream project |
 | --- | --- |

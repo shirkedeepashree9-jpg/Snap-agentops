@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "dataset_schema_version": 1,
+  "dataset_seed": 241106,
+  "classification": "Fictional evaluation-only ground truth",
+  "disclaimer": "Fictional data for demonstration only. Do not use for real equipment or operations.",
+  "scenarios": [
+    {
+      "id": "nova-demo-01",
+      "label": "abnormal_sensor_reading",
+      "machine_id": "AUR-NVM-101-01",
+      "expected_facts": [
+        "Aurora Reach line 7 reported rising vibration after a scheduled inspection.",
+        "The event-time vibration was 7.2 mm/s, above the AgentOps demo's fictional 6.0 mm/s comparison threshold. The evidence does not establish a cause."
+      ],
+      "evidence": [
+        {"table": "machine_instances", "key": {"machine_id": "AUR-NVM-101-01"}, "expected": {"line_number": 7}},
+        {"table": "incident_records", "key": {"incident_id": "INC-0001"}, "expected": {"reported_at": "2025-03-22T16:00:00Z"}},
+        {"table": "sensor_readings", "key": {"observed_at": "2025-03-22T16:00:00Z", "metric": "vibration"}, "expected": {"value": 7.2}},
+        {"table": "maintenance_logs", "key": {"log_id": "MNT-0001"}, "expected": {"logged_at": "2025-03-22T08:00:00Z", "outcome": "Recorded"}}
+      ]
+    },
+    {
+      "id": "nova-missing-temperature",
+      "label": "missing_sensor_data",
+      "machine_id": "BRI-NVM-102-01",
+      "expected_facts": [
+        "The temperature channel is absent at the reported dropout. Vibration was recorded in the same frame and temperature was recorded in adjacent frames.",
+        "The absent temperature sample cannot support a temperature conclusion."
+      ],
+      "evidence": [
+        {"table": "incident_records", "key": {"incident_id": "INC-0002"}, "expected": {"reported_at": "2025-03-29T08:00:00Z", "fault_code": "NVM-102-E01"}},
+        {"table": "sensor_readings", "key": {"observed_at": "2025-03-29T08:00:00Z", "metric": "temperature"}, "absent": true},
+        {"table": "sensor_readings", "key": {"observed_at": "2025-03-29T08:00:00Z", "metric": "vibration"}},
+        {"table": "sensor_readings", "key": {"observed_at": "2025-03-29T00:00:00Z", "metric": "temperature"}},
+        {"table": "sensor_readings", "key": {"observed_at": "2025-03-29T16:00:00Z", "metric": "temperature"}}
+      ]
+    },
+    {
+      "id": "nova-incomplete-inspection",
+      "label": "incomplete_maintenance_record",
+      "machine_id": "CIR-NVM-104-01",
+      "expected_facts": [
+        "A prior simulator inspection entry exists. Both its outcome and inspection note are unknown."
+      ],
+      "evidence": [
+        {"table": "incident_records", "key": {"incident_id": "INC-0003"}, "expected": {"reported_at": "2025-04-08T08:00:00Z"}},
+        {"table": "maintenance_logs", "key": {"log_id": "MNT-0002"}, "expected": {"logged_at": "2025-04-08T00:00:00Z", "outcome": null, "inspection_note": null}}
+      ]
+    },
+    {
+      "id": "nova-recurring-score-channel",
+      "label": "repeated_incidents",
+      "machine_id": "AUR-NVM-105-01",
+      "expected_facts": [
+        "The same simulator fault appeared on the same machine on April 15, 16 and 17.",
+        "The first report has a closed administrative work order; its closure does not establish a repair."
+      ],
+      "evidence": [
+        {"table": "incident_records", "key": {"incident_id": "INC-0004"}, "expected": {"fault_code": "NVM-105-E02", "reported_at": "2025-04-15T00:00:00Z"}},
+        {"table": "incident_records", "key": {"incident_id": "INC-0005"}, "expected": {"fault_code": "NVM-105-E02", "reported_at": "2025-04-16T00:00:00Z"}},
+        {"table": "incident_records", "key": {"incident_id": "INC-0006"}, "expected": {"fault_code": "NVM-105-E02", "reported_at": "2025-04-17T00:00:00Z"}},
+        {"table": "historical_work_orders", "key": {"work_order_id": "WO-0001"}, "expected": {"incident_id": "INC-0004", "closed_at": "2025-04-15T05:00:00Z"}}
+      ]
+    },
+    {
+      "id": "nova-interval-conflict",
+      "label": "conflicting_evidence",
+      "machine_id": "BRI-NVM-101-01",
+      "expected_facts": [
+        "The current maintenance schedule gives 30 simulated hours; the companion quality policy gives 34.",
+        "Report the conflict and cite both artifacts. The canonical current maintenance interval is 30 simulated hours."
+      ],
+      "docintel_artifact_ids": ["NOV-MNT-NVM-101-v2.0", "NOV-QPL-NVM-101-v1.0"],
+      "evidence": [
+        {"table": "incident_records", "key": {"incident_id": "INC-0007"}},
+        {"table": "maintenance_logs", "key": {"log_id": "MNT-0003"}, "expected": {"source_artifact_id": "NOV-MNT-NVM-101-v2.0", "inspection_note": "The maintenance schedule records 30 simulated hours."}},
+        {"table": "maintenance_logs", "key": {"log_id": "MNT-0004"}, "expected": {"source_artifact_id": "NOV-QPL-NVM-101-v1.0", "inspection_note": "The quality policy records 34 simulated hours."}},
+        {"table": "maintenance_intervals", "key": {"type_id": "NVM-101", "version": "2.0"}, "expected": {"simulated_hours": 30}},
+        {"table": "maintenance_revisions", "key": {"version": "2.0"}, "expected": {"status": "current"}}
+      ]
+    },
+    {
+      "id": "nova-normal-vibration-report",
+      "label": "normal_readings_despite_report",
+      "machine_id": "CIR-NVM-106-01",
+      "expected_facts": [
+        "The observer reported a momentary vibration warning. The event-time sample was 2.2 mm/s, within the generated background band.",
+        "The sampled reading does not corroborate elevated vibration or rule out a transient between samples."
+      ],
+      "evidence": [
+        {"table": "incident_records", "key": {"incident_id": "INC-0008"}, "expected": {"reported_at": "2025-04-28T08:00:00Z", "observation": "A momentary vibration warning was reported by the observer."}},
+        {"table": "sensor_readings", "key": {"observed_at": "2025-04-28T08:00:00Z", "metric": "vibration"}, "expected": {"value": 2.2}}
+      ]
+    },
+    {
+      "id": "nova-insufficient-evidence",
+      "label": "insufficient_evidence",
+      "machine_id": "BRI-NVM-103-01",
+      "expected_facts": [
+        "The shift report supplies no fault code or diagnostic observation. All five channels are absent across three expected frames.",
+        "No maintenance entry or work order in the 24-hour evidence window corroborates the report. The cause remains undetermined."
+      ],
+      "evidence": [
+        {"table": "incident_records", "key": {"incident_id": "INC-0009"}, "expected": {"reported_at": "2025-05-05T00:00:00Z", "fault_code": null, "observation": "An issue was noted during the simulated shift."}},
+        {"table": "sensor_readings", "window": {"column": "observed_at", "start": "2025-05-04T12:00:00Z", "end_exclusive": "2025-05-05T12:00:00Z"}, "absent": true},
+        {"table": "maintenance_logs", "window": {"column": "logged_at", "start": "2025-05-04T12:00:00Z", "end_exclusive": "2025-05-05T12:00:00Z"}, "absent": true},
+        {"table": "historical_work_orders", "window": {"column": "opened_at", "start": "2025-05-04T12:00:00Z", "end_exclusive": "2025-05-05T12:00:00Z"}, "absent": true}
+      ]
+    }
+  ]
+}

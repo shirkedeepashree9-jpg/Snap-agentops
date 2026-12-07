@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    volumes:
+      - investigation-data:/app/data
+  dashboard:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+volumes:
+  investigation-data:

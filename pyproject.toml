@@ -1,0 +1,25 @@
+[project]
+name = "nova-agentops"
+version = "0.1.0"
+description = "Local investigation scaffold for fictional Nova Manufacturing"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "fastapi",
+  "httpx",
+  "langgraph",
+  "langsmith",
+  "pydantic",
+  "pydantic-settings",
+  "tenacity",
+  "uvicorn",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
